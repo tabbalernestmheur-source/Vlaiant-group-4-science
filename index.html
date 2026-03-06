@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Force - Acceleration, Kinetic & Potential Energy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: #0a0a2e;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .particles-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatParticle var(--duration) ease-in-out infinite;
+        }
+
+        @keyframes floatParticle {
+            0%, 100% { opacity: 0.2; transform: translateY(0) scale(1); }
+            50% { opacity: 0.8; transform: translateY(var(--drift)) scale(1.3); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(100, 200, 255, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(100, 200, 255, 0.8); }
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(100, 200, 255, 0.5); }
+            50% { text-shadow: 0 0 40px rgba(100, 200, 255, 0.8), 0 0 80px rgba(100, 200, 255, 0.4); }
+        }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        @keyframes energyWave {
+            0% { transform: scale(0.8) rotate(0deg); opacity: 0.6; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0.8) rotate(360deg); opacity: 0.6; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-60px); }
+            50% { transform: translateY(0); }
+            70% { transform: translateY(-30px); }
+            85% { transform: translateY(0); }
+        }
+
+        @keyframes accelerate {
+            0% { transform: translateX(-100px); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateX(100px); opacity: 0; }
+        }
+
+        @keyframes swingPendulum {
+            0%, 100% { transform: rotate(-30deg); }
+            50% { transform: rotate(30deg); }
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== FRONT PAGE ===== */
+        #frontPage {
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            background: radial-gradient(ellipse at center, #1a1a4e 0%, #0a0a2e 50%, #050520 100%);
+        }
+
+        .front-visual {
+            position: relative;
+            margin-bottom: 40px;
+            width: 260px;
+            height: 200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .energy-orb {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fbbf24, #f59e0b, #d97706);
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.5), 0 0 80px rgba(251, 191, 36, 0.2);
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .energy-ring {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 140px;
+            border: 3px solid rgba(100, 200, 255, 0.3);
+            border-radius: 50%;
+            animation: energyWave 6s linear infinite;
+        }
+
+        .energy-ring:nth-child(2) {
+            width: 180px; height: 180px;
+            top: 10px;
+            border-color: rgba(167, 139, 250, 0.2);
+            animation-delay: -2s;
+            animation-duration: 8s;
+        }
+
+        .energy-ring:nth-child(3) {
+            width: 220px; height: 220px;
+            top: -10px;
+            border-color: rgba(244, 114, 182, 0.15);
+            animation-delay: -4s;
+            animation-duration: 10s;
+        }
+
+        .accel-arrow {
+            position: absolute;
+            bottom: 10px;
+            font-size: 2rem;
+            animation: accelerate 2s ease-in infinite;
+        }
+
+        .accel-arrow:nth-child(5) { animation-delay: 0s; left: 50%; color: #64c8ff; }
+        .accel-arrow:nth-child(6) { animation-delay: 0.5s; left: 50%; color: #a78bfa; }
+        .accel-arrow:nth-child(7) { animation-delay: 1s; left: 50%; color: #f472b6; }
+
+        .front-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.2rem, 6vw, 4.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #64c8ff, #a78bfa, #f472b6, #fbbf24);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 3s ease-in-out infinite;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .front-subtitle {
+            font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+            color: #8ba4c4;
+            margin-bottom: 15px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .front-topics {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 45px;
+        }
+
+        .front-topic-tag {
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .tag-accel { background: rgba(100, 200, 255, 0.15); color: #64c8ff; border: 1px solid rgba(100, 200, 255, 0.3); }
+        .tag-ke { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+        .tag-pe { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .play-button {
+            position: relative;
+            padding: 20px 60px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulse 2s ease-in-out infinite;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            overflow: hidden;
+        }
+
+        .play-button::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f472b6, #667eea);
+            border-radius: 52px;
+            z-index: -1;
+            animation: rotate 4s linear infinite;
+            background-size: 300% 300%;
+        }
+
+        .play-button::after {
+            content: ' ▶';
+        }
+
+        .play-button:hover {
+            transform: scale(1.1) !important;
+            box-shadow: 0 0 50px rgba(102, 126, 234, 0.6);
+        }
+
+        .front-features {
+            display: flex;
+            gap: 40px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .front-feature {
+            text-align: center;
+            opacity: 0;
+            animation: slideUp 0.8s ease forwards;
+        }
+
+        .front-feature:nth-child(1) { animation-delay: 0.3s; }
+        .front-feature:nth-child(2) { animation-delay: 0.5s; }
+        .front-feature:nth-child(3) { animation-delay: 0.7s; }
+
+        .front-feature-icon { font-size: 2.5rem; margin-bottom: 10px; }
+        .front-feature-text { color: #8ba4c4; font-size: 0.9rem; letter-spacing: 1px; }
+
+        /* ===== MAIN MENU ===== */
+        #mainMenu {
+            padding: 40px 20px;
+            background: radial-gradient(ellipse at top, #1a1a4e 0%, #0a0a2e 70%);
+        }
+
+        .menu-header { text-align: center; margin-bottom: 40px; }
+
+        .menu-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #64c8ff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .menu-header p { color: #8ba4c4; margin-top: 10px; font-size: 1.1rem; }
+
+        .score-display {
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1), rgba(167, 139, 250, 0.1));
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 20px;
+            padding: 15px 30px;
+            margin: 0 auto 30px;
+            text-align: center;
+            max-width: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-display span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: #fbbf24;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .menu-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .menu-card:hover::before { left: 100%; }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(100, 200, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(100, 200, 255, 0.1);
+        }
+
+        .menu-card.game-card { border-left: 4px solid #667eea; }
+        .menu-card.lesson-card { border-left: 4px solid #10b981; }
+
+        .card-icon { font-size: 3rem; margin-bottom: 15px; }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #64c8ff;
+        }
+
+        .card-desc { color: #8ba4c4; font-size: 0.9rem; line-height: 1.6; }
+
+        .card-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-game { background: rgba(102, 126, 234, 0.2); color: #667eea; }
+        .badge-lesson { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            color: #a78bfa;
+            margin: 40px 0 20px;
+            text-align: center;
+            width: 100%;
+            letter-spacing: 2px;
+        }
+
+        /* ===== GAME SCREENS ===== */
+        .game-screen {
+            padding: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: #64c8ff;
+        }
+
+        .game-stats { display: flex; gap: 20px; align-items: center; }
+        .stat { text-align: center; }
+        .stat-label { font-size: 0.7rem; color: #8ba4c4; text-transform: uppercase; letter-spacing: 1px; }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: #fbbf24;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(255, 100, 100, 0.2);
+            border: 1px solid rgba(255, 100, 100, 0.4);
+            color: #ff6b6b;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover { background: rgba(255, 100, 100, 0.3); transform: scale(1.05); }
+
+        /* Fact Banner */
+        .fact-banner {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(245, 158, 11, 0.08));
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            border-radius: 15px;
+            padding: 16px 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .fact-banner-icon { font-size: 1.6rem; flex-shrink: 0; }
+        .fact-banner-text { font-size: 0.92rem; line-height: 1.6; color: #fbbf24; }
+
+        .fact-banner-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            color: #f59e0b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Formula Display */
+        .formula-display {
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.08), rgba(167, 139, 250, 0.08));
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            border-radius: 12px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .formula {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            color: #64c8ff;
+            letter-spacing: 2px;
+        }
+
+        .formula-label {
+            font-size: 0.75rem;
+            color: #8ba4c4;
+            margin-top: 5px;
+        }
+
+        /* Quiz */
+        .quiz-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .quiz-progress { display: flex; gap: 6px; margin-bottom: 30px; }
+
+        .quiz-dot {
+            flex: 1; height: 5px; border-radius: 3px;
+            background: rgba(255,255,255,0.1); transition: all 0.3s;
+        }
+
+        .quiz-dot.active { background: #667eea; }
+        .quiz-dot.correct { background: #10b981; }
+        .quiz-dot.wrong { background: #ef4444; }
+
+        .question-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            padding: 18px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Exo 2', sans-serif;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .answer-btn.correct { background: rgba(16, 185, 129, 0.2) !important; border-color: #10b981 !important; }
+        .answer-btn.wrong { background: rgba(239, 68, 68, 0.2) !important; border-color: #ef4444 !important; }
+        .answer-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+
+        .answer-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            margin-right: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        /* Matching Game */
+        .match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .match-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .match-card.flipped {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.4), rgba(118, 75, 162, 0.4));
+        }
+
+        .match-card.matched {
+            border-color: #10b981;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+            pointer-events: none;
+        }
+
+        .match-card .card-content { display: none; text-align: center; padding: 8px; }
+
+        .match-card.flipped .card-content,
+        .match-card.matched .card-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+        .match-card.flipped .card-hidden,
+        .match-card.matched .card-hidden { display: none; }
+
+        .card-hidden { font-size: 2rem; }
+        .card-emoji { font-size: 1.8rem; }
+        .card-text { font-size: 0.7rem; color: #a78bfa; font-weight: 600; line-height: 1.3; }
+
+        /* True/False */
+        .tf-container { text-align: center; }
+
+        .tf-statement {
+            font-size: 1.3rem;
+            text-align: center;
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .tf-buttons { display: flex; gap: 20px; justify-content: center; }
+
+        .tf-btn {
+            padding: 18px 50px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+            border: 2px solid;
+        }
+
+        .tf-btn.true-btn { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #10b981; }
+        .tf-btn.false-btn { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #ef4444; }
+
+        .tf-btn:hover:not(:disabled) { transform: scale(1.05); }
+        .tf-btn.true-btn:hover:not(:disabled) { background: rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.2); }
+        .tf-btn.false-btn:hover:not(:disabled) { background: rgba(239, 68, 68, 0.3); box-shadow: 0 0 30px rgba(239, 68, 68, 0.2); }
+
+        /* Fill in Blank */
+        .fill-container { text-align: center; }
+
+        .fill-sentence {
+            font-size: 1.25rem;
+            line-height: 2;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .fill-blank {
+            display: inline-block;
+            min-width: 110px;
+            padding: 4px 14px;
+            border-bottom: 3px solid #667eea;
+            margin: 0 5px;
+            color: #fbbf24;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .fill-blank.correct { border-color: #10b981; color: #10b981; }
+        .fill-blank.wrong { border-color: #ef4444; color: #ef4444; }
+
+        .fill-options { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+        .fill-option {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1rem;
+        }
+
+        .fill-option:hover:not(.used) {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+            transform: translateY(-3px);
+        }
+
+        .fill-option.used { opacity: 0.3; pointer-events: none; }
+
+        /* Calculation Game */
+        .calc-container { text-align: center; }
+
+        .calc-scenario {
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .calc-visual {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .calc-problem {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #c4d4e8;
+        }
+
+        .calc-given {
+            display: inline-block;
+            background: rgba(100, 200, 255, 0.1);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 8px;
+            padding: 3px 10px;
+            margin: 3px;
+            color: #64c8ff;
+            font-weight: 600;
+        }
+
+        .calc-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .calc-option {
+            padding: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .calc-option:hover:not(:disabled) {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.15);
+            transform: scale(1.03);
+        }
+
+        .calc-option.correct { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.2) !important; }
+        .calc-option.wrong { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.2) !important; }
+
+        /* Scenario Sorter */
+        .sort-container { }
+
+        .sort-instruction {
+            text-align: center;
+            font-size: 1.15rem;
+            margin-bottom: 25px;
+            color: #a78bfa;
+        }
+
+        .sort-item-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 50px;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            border: 2px dashed rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sort-item {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            border: 1px solid rgba(102, 126, 234, 0.4);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.9rem;
+            user-select: none;
+        }
+
+        .sort-item:hover:not(.placed) {
+            transform: scale(1.05);
+            border-color: #667eea;
+        }
+
+        .sort-item.placed { opacity: 0.3; pointer-events: none; }
+
+        .sort-zones { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+        .sort-zone {
+            min-height: 120px;
+            padding: 12px;
+            background: rgba(255,255,255,0.02);
+            border: 2px dashed rgba(100, 200, 255, 0.15);
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .sort-zone-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            color: #8ba4c4;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .sort-zone-items { display: flex; flex-direction: column; gap: 6px; }
+
+        .sort-placed {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sort-placed.correct-place { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981; }
+        .sort-placed.wrong-place { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; }
+
+        /* Lesson */
+        .lesson-container {
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .lesson-content {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 25px;
+        }
+
+        .lesson-visual { text-align: center; font-size: 4rem; margin-bottom: 20px; }
+
+        .lesson-heading {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            color: #64c8ff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .lesson-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #c4d4e8;
+            margin-bottom: 18px;
+        }
+
+        .lesson-formula {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .lesson-formula .formula {
+            font-size: 1.8rem;
+            color: #fbbf24;
+        }
+
+        .lesson-formula .formula-meaning {
+            color: #c4d4e8;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .lesson-highlight {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .lesson-example {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .lesson-example-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: #10b981;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .lesson-fact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .lesson-fact-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.3s;
+        }
+
+        .lesson-fact-card:hover { transform: translateY(-3px); border-color: rgba(100, 200, 255, 0.3); }
+
+        .lesson-fact-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: #fbbf24;
+            display: block;
+        }
+
+        .lesson-fact-desc { color: #8ba4c4; font-size: 0.82rem; margin-top: 5px; }
+
+        .lesson-nav { display: flex; justify-content: space-between; gap: 15px; }
+
+        .lesson-nav-btn {
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid;
+        }
+
+        .lesson-prev { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.2); color: #fff; }
+        .lesson-next { background: linear-gradient(135deg, #667eea, #764ba2); border-color: transparent; color: #fff; }
+        .lesson-nav-btn:hover { transform: scale(1.05); }
+
+        /* Explanation */
+        .explanation {
+            display: none;
+            background: rgba(100, 200, 255, 0.08);
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 20px;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        .explanation.visible { display: block; }
+        .explanation-text { color: #64c8ff; font-size: 0.95rem; line-height: 1.6; }
+
+        /* Next Button */
+        .next-btn {
+            display: none;
+            margin: 25px auto 0;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .next-btn.visible { display: block; }
+        .next-btn:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(102, 126, 234, 0.4); }
+
+        /* Result */
+        .result-container { text-align: center; padding: 40px 20px; max-width: 600px; }
+        .result-emoji { font-size: 5rem; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+
+        .result-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-score { font-size: 3.5rem; font-family: 'Orbitron', sans-serif; color: #64c8ff; margin: 20px 0; }
+        .result-detail { color: #8ba4c4; font-size: 1.1rem; margin-bottom: 25px; }
+
+        .result-stars { font-size: 2.5rem; margin-bottom: 20px; letter-spacing: 5px; }
+
+        .result-fact {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 15px;
+            padding: 22px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .result-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+
+        .result-btn {
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .result-btn:hover { transform: scale(1.05); }
+        .result-btn.primary { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+        .result-btn.secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* Feedback */
+        .feedback-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .feedback-overlay.show { display: flex; }
+
+        .feedback-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            animation: slideUp 0.5s ease;
+        }
+
+        .feedback-text.correct { color: #10b981; }
+        .feedback-text.wrong { color: #ef4444; }
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .answers-grid { grid-template-columns: 1fr; }
+            .calc-options { grid-template-columns: 1fr; }
+            .match-grid { grid-template-columns: repeat(3, 1fr); }
+            .sort-zones { grid-template-columns: 1fr; }
+            .game-header { flex-direction: column; text-align: center; }
+            .quiz-container { padding: 20px; }
+            .lesson-content { padding: 25px; }
+            .tf-buttons { flex-direction: column; align-items: center; }
+            .tf-btn { padding: 15px 40px; width: 200px; }
+            .front-topics { flex-direction: column; align-items: center; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a2e; }
+        ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <div class="feedback-overlay" id="feedbackOverlay">
+        <div class="feedback-text" id="feedbackText"></div>
+    </div>
+
+    <!-- ===== FRONT PAGE ===== -->
+    <div class="screen active" id="frontPage">
+        <div class="front-visual">
+            <div class="energy-ring"></div>
+            <div class="energy-ring"></div>
+            <div class="energy-ring"></div>
+            <div class="energy-orb"></div>
+            <div class="accel-arrow">→</div>
+            <div class="accel-arrow">→</div>
+            <div class="accel-arrow">→</div>
+        </div>
+        <h1 class="front-title">PHYSICS FORCE</h1>
+        <p class="front-subtitle">Master the Laws of Motion & Energy</p>
+        <div class="front-topics">
+            <span class="front-topic-tag tag-accel">⚡ Acceleration</span>
+            <span class="front-topic-tag tag-ke">🔥 Kinetic Energy</span>
+            <span class="front-topic-tag tag-pe">🏔️ Potential Energy</span>
+        </div>
+        <button class="play-button" onclick="showScreen('mainMenu')">START</button>
+        <div class="front-features">
+            <div class="front-feature">
+                <div class="front-feature-icon">🎮</div>
+                <div class="front-feature-text">6 Interactive Games</div>
+            </div>
+            <div class="front-feature">
+                <div class="front-feature-icon">📚</div>
+                <div class="front-feature-text">3 Deep Lessons</div>
+            </div>
+            <div class="front-feature">
+                <div class="front-feature-icon">🧠</div>
+                <div class="front-feature-text">50+ Physics Facts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN MENU ===== -->
+    <div class="screen" id="mainMenu">
+        <div class="menu-header">
+            <h1>⚡ Physics Lab</h1>
+            <p>Choose your experiment!</p>
+        </div>
+        <div class="score-display">
+            ⭐ Total Stars: <span id="totalScore">0</span>
+        </div>
+
+        <h2 class="section-title">🎮 GAMES</h2>
+        <div class="menu-grid">
+            <div class="menu-card game-card" onclick="startGame('quiz')">
+                <div class="card-icon">🧪</div>
+                <div class="card-title">Physics Quiz</div>
+                <div class="card-desc">Test your knowledge on acceleration, kinetic energy, and potential energy!</div>
+                <div class="card-badge badge-game">12 Questions</div>
+            </div>
+            <div class="menu-card game-card" onclick="startGame('truefalse')">
+                <div class="card-icon">✅</div>
+                <div class="card-title">Fact or Fiction</div>
+                <div class="card-desc">Can you tell real physics facts from made-up ones? True or False!</div>
+                <div class="card-badge badge-game">10 Statements</div>
+            </div>
+            <div class="menu-card game-card" onclick="startGame('fillin')">
+                <div class="card-icon">✏️</div>
+                <div class="card-title">Fill the Formula</div>
+                <div class="card-desc">Complete physics sentences and equations with the correct terms!</div>
+                <div class="card-badge badge-game">10 Sentences</div>
+            </div>
+            <div class="menu-card game-card" onclick="startGame('matching')">
+                <div class="card-icon">🃏</div>
+                <div class="card-title">Concept Match</div>
+                <div class="card-desc">Match physics concepts with their definitions in this memory game!</div>
+                <div class="card-badge badge-game">Memory Game</div>
+            </div>
+            <div class="menu-card game-card" onclick="startGame('calc')">
+                <div class="card-icon">🔢</div>
+                <div class="card-title">Calculation Challenge</div>
+                <div class="card-desc">Solve real physics problems using formulas for KE, PE, and acceleration!</div>
+                <div class="card-badge badge-game">8 Problems</div>
+            </div>
+            <div class="menu-card game-card" onclick="startGame('sort')">
+                <div class="card-icon">📦</div>
+                <div class="card-title">Energy Sorter</div>
+                <div class="card-desc">Sort real-world scenarios into the correct energy type categories!</div>
+                <div class="card-badge badge-game">Sorting Game</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">📚 LESSONS</h2>
+        <div class="menu-grid">
+            <div class="menu-card lesson-card" onclick="startLesson('acceleration')">
+                <div class="card-icon">🏎️</div>
+                <div class="card-title">Acceleration</div>
+                <div class="card-desc">Learn how objects speed up, slow down, and change direction. Master a = Δv/t!</div>
+                <div class="card-badge badge-lesson">Lesson</div>
+            </div>
+            <div class="menu-card lesson-card" onclick="startLesson('kinetic')">
+                <div class="card-icon">🔥</div>
+                <div class="card-title">Kinetic Energy</div>
+                <div class="card-desc">Discover the energy of motion! Explore KE = ½mv² and real-world examples.</div>
+                <div class="card-badge badge-lesson">Lesson</div>
+            </div>
+            <div class="menu-card lesson-card" onclick="startLesson('potential')">
+                <div class="card-icon">🏔️</div>
+                <div class="card-title">Potential Energy</div>
+                <div class="card-desc">Understand stored energy — gravitational PE, elastic PE, and energy conservation.</div>
+                <div class="card-badge badge-lesson">Lesson</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== GAME SCREEN ===== -->
+    <div class="screen" id="gameScreen">
+        <div class="game-screen">
+            <div class="game-header">
+                <div class="game-title" id="gameTitle">Game</div>
+                <div class="game-stats">
+                    <div class="stat">
+                        <div class="stat-label">Score</div>
+                        <div class="stat-value" id="gameScore">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Progress</div>
+                        <div class="stat-value" id="gameProgress">1/10</div>
+                    </div>
+                </div>
+                <button class="back-btn" onclick="confirmExit()">✕ Exit</button>
+            </div>
+            <div class="fact-banner" id="factBanner">
+                <div class="fact-banner-icon">⚡</div>
+                <div>
+                    <span class="fact-banner-label">Physics Fact</span>
+                    <div class="fact-banner-text" id="factText">Loading...</div>
+                </div>
+            </div>
+            <div id="gameContent"></div>
+            <div class="explanation" id="explanation">
+                <div class="explanation-text" id="explanationText"></div>
+            </div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+        </div>
+    </div>
+
+    <!-- ===== LESSON SCREEN ===== -->
+    <div class="screen" id="lessonScreen">
+        <div class="lesson-container">
+            <div class="game-header">
+                <div class="game-title" id="lessonTitle">Lesson</div>
+                <div class="stat">
+                    <div class="stat-label">Page</div>
+                    <div class="stat-value" id="lessonProgress">1/4</div>
+                </div>
+                <button class="back-btn" onclick="showScreen('mainMenu')">✕ Exit</button>
+            </div>
+            <div id="lessonContent"></div>
+            <div class="lesson-nav">
+                <button class="lesson-nav-btn lesson-prev" id="lessonPrev" onclick="prevLessonPage()">← Previous</button>
+                <button class="lesson-nav-btn lesson-next" id="lessonNext" onclick="nextLessonPage()">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RESULT SCREEN ===== -->
+    <div class="screen" id="resultScreen">
+        <div class="result-container">
+            <div class="result-emoji" id="resultEmoji">🏆</div>
+            <div class="result-title" id="resultTitle">Experiment Complete!</div>
+            <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+            <div class="result-score" id="resultScore">0/10</div>
+            <div class="result-detail" id="resultDetail">Great work, Physicist!</div>
+            <div class="result-fact" id="resultFact">
+                <span class="fact-banner-label">⚡ Did You Know?</span>
+                <div class="fact-banner-text" id="resultFactText"></div>
+            </div>
+            <div class="result-buttons">
+                <button class="result-btn primary" onclick="replayGame()">🔄 Play Again</button>
+                <button class="result-btn secondary" onclick="showScreen('mainMenu')">🏠 Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== PARTICLES =====
+        function createParticles() {
+            const c = document.getElementById('particlesContainer');
+            for (let i = 0; i < 150; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 3 + 1;
+                const colors = ['#64c8ff', '#a78bfa', '#f472b6', '#fbbf24', '#10b981', '#fff'];
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.setProperty('--duration', (Math.random() * 4 + 3) + 's');
+                p.style.setProperty('--drift', (Math.random() * 40 - 20) + 'px');
+                p.style.animationDelay = Math.random() * 5 + 's';
+                c.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // ===== STATE =====
+        let totalScore = 0;
+        let currentGame = null;
+        let currentQuestion = 0;
+        let gameScore = 0;
+        let gameData = [];
+        let currentLesson = null;
+        let lessonPage = 0;
+        let matchCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let canFlip = true;
+        let sortState = {};
+        let answeredQuestions = [];
+
+        // ===== PHYSICS FACTS =====
+        const physicsFacts = [
+            "An object in free fall accelerates at 9.8 m/s² — gaining about 9.8 m/s of speed every second!",
+            "A cheetah can accelerate from 0 to 60 mph in just 3 seconds — that's faster than most sports cars!",
+            "The kinetic energy of a moving object quadruples when its speed doubles (because KE = ½mv²)!",
+            "A bullet traveling at 900 m/s has the same kinetic energy as a bowling ball moving at about 40 m/s!",
+            "At the top of a roller coaster, you have maximum potential energy and minimum kinetic energy!",
+            "When you drop a ball, gravitational PE converts to KE — energy is never created or destroyed!",
+            "The formula F = ma means a shopping cart is harder to accelerate when it's full than when empty!",
+            "A pendulum continuously swaps between kinetic and potential energy — this is energy conservation!",
+            "Negative acceleration (deceleration) is what happens when you hit the brakes in a car!",
+            "The International Space Station orbits Earth at 17,500 mph — it has enormous kinetic energy!",
+            "A stretched rubber band stores elastic potential energy that converts to KE when released!",
+            "If you climb stairs, you're doing work against gravity and increasing your gravitational PE!",
+            "Galileo discovered that all objects fall at the same rate regardless of mass (ignoring air resistance)!",
+            "A roller coaster doesn't need an engine after the first hill — it runs on energy conversion!",
+            "Terminal velocity occurs when air resistance equals gravitational force, so acceleration becomes zero!",
+            "The unit of energy (Joule) is named after James Prescott Joule who studied heat and energy!",
+            "A car moving at 60 mph has 4 times the KE of the same car at 30 mph — that's why speeding is dangerous!",
+            "Hydroelectric dams convert the gravitational PE of water into electrical energy!",
+            "Einstein's E = mc² shows that mass itself is a form of energy — the most famous physics equation!",
+            "When a bow is drawn, your muscles' energy becomes elastic PE stored in the bent bow!",
+            "The kinetic energy of wind is what powers wind turbines to generate electricity!",
+            "Acceleration is a vector — it has both magnitude (size) and direction!",
+            "A satellite in orbit is constantly accelerating toward Earth (changing direction) but never falls!",
+            "The heavier an object, the more gravitational PE it has at the same height (PE = mgh)!",
+            "Bungee jumping is a perfect example of energy converting between KE, PE, and elastic PE!",
+            "A 747 airplane at cruising altitude has both enormous KE (from speed) and PE (from height)!",
+            "Newton's Second Law (F = ma) is the foundation for understanding acceleration!",
+            "The concept of energy conservation means the total energy in a closed system stays constant!",
+            "A spring compressed by 2x stores 4x the elastic PE — it follows a squared relationship!",
+            "Earth's gravitational acceleration (g = 9.8 m/s²) varies slightly based on your location!",
+            "Kinetic energy is always positive because mass and velocity squared are always positive!",
+            "The potential energy at the top of the Eiffel Tower (324m) for a 70kg person is about 222,264 Joules!",
+            "Acceleration due to gravity on the Moon is only 1.6 m/s² — about 1/6 of Earth's!",
+            "A parked car on a hill has gravitational PE — release the brake and it converts to KE!",
+            "The faster a planet orbits the Sun, the more kinetic energy it has — Mercury is the fastest!"
+        ];
+
+        function getRandomFact() {
+            return physicsFacts[Math.floor(Math.random() * physicsFacts.length)];
+        }
+
+        // ===== QUIZ DATA =====
+        const quizQuestions = [
+            {
+                q: "What is acceleration?",
+                answers: ["The speed of an object", "The rate of change of velocity over time", "The distance traveled per second", "The force applied to an object"],
+                correct: 1,
+                explanation: "Acceleration is the rate at which an object's velocity changes over time. It's calculated as a = Δv/Δt (change in velocity divided by change in time)."
+            },
+            {
+                q: "What is the formula for kinetic energy?",
+                answers: ["KE = mgh", "KE = ½mv²", "KE = Fd", "KE = ma"],
+                correct: 1,
+                explanation: "Kinetic energy = ½ × mass × velocity². This means KE depends on both the mass AND the square of the velocity — doubling speed quadruples KE!"
+            },
+            {
+                q: "What is gravitational potential energy?",
+                answers: ["Energy of motion", "Energy stored due to an object's position above the ground", "Energy in chemical bonds", "Energy from the Sun"],
+                correct: 1,
+                explanation: "Gravitational PE is energy stored due to an object's height above a reference point. Formula: PE = mgh (mass × gravity × height)."
+            },
+            {
+                q: "If you double the speed of an object, what happens to its kinetic energy?",
+                answers: ["It doubles", "It triples", "It quadruples (4×)", "It stays the same"],
+                correct: 2,
+                explanation: "Since KE = ½mv², velocity is squared. So doubling v means KE = ½m(2v)² = ½m(4v²) = 4 × original KE. That's why high speeds are so dangerous!"
+            },
+            {
+                q: "What is the unit of measurement for energy?",
+                answers: ["Newton", "Watt", "Joule", "Pascal"],
+                correct: 2,
+                explanation: "Energy is measured in Joules (J), named after physicist James Prescott Joule. 1 Joule = the work done by a force of 1 Newton over 1 meter."
+            },
+            {
+                q: "What is the acceleration due to gravity on Earth?",
+                answers: ["5.0 m/s²", "9.8 m/s²", "15.2 m/s²", "3.7 m/s²"],
+                correct: 1,
+                explanation: "On Earth, objects accelerate toward the ground at approximately 9.8 m/s² (often rounded to 10 m/s² for easier calculations). This is represented by 'g'."
+            },
+            {
+                q: "A ball is thrown upward. At its highest point, what is true?",
+                answers: ["KE is maximum, PE is minimum", "KE is zero, PE is maximum", "Both KE and PE are zero", "Both KE and PE are maximum"],
+                correct: 1,
+                explanation: "At the highest point, the ball momentarily stops (velocity = 0, so KE = 0) and is at maximum height (so PE = mgh is maximum). Energy has fully converted from KE to PE!"
+            },
+            {
+                q: "What does negative acceleration mean?",
+                answers: ["The object is moving backward", "The object is slowing down (decelerating)", "The object has negative mass", "The object is at rest"],
+                correct: 1,
+                explanation: "Negative acceleration (deceleration) means the velocity is decreasing. For example, when you hit the brakes, the car experiences negative acceleration."
+            },
+            {
+                q: "Which has more kinetic energy: a 2kg ball at 10 m/s or a 4kg ball at 5 m/s?",
+                answers: ["The 2kg ball", "The 4kg ball", "They have equal KE", "Cannot be determined"],
+                correct: 0,
+                explanation: "2kg ball: KE = ½(2)(10²) = 100J. 4kg ball: KE = ½(4)(5²) = 50J. The lighter but faster ball has MORE KE because velocity is squared!"
+            },
+            {
+                q: "What is the formula for gravitational potential energy?",
+                answers: ["PE = ½mv²", "PE = mgh", "PE = Fd", "PE = ½kx²"],
+                correct: 1,
+                explanation: "Gravitational PE = mass × gravity × height (PE = mgh). The higher an object is, and the more massive it is, the more PE it has."
+            },
+            {
+                q: "On a roller coaster, where is kinetic energy the greatest?",
+                answers: ["At the very top of the highest hill", "At the bottom of the lowest dip", "Halfway up a hill", "When the ride stops"],
+                correct: 1,
+                explanation: "At the bottom, all the gravitational PE from the height has converted to KE, making the speed (and therefore KE) maximum!"
+            },
+            {
+                q: "What is the formula for acceleration?",
+                answers: ["a = v × t", "a = Δv / Δt", "a = d / t", "a = F / d"],
+                correct: 1,
+                explanation: "Acceleration = change in velocity (Δv) divided by change in time (Δt). Units: m/s² (meters per second squared)."
+            }
+        ];
+
+        // ===== TRUE/FALSE DATA =====
+        const tfQuestions = [
+            { statement: "A heavier object always falls faster than a lighter one.", answer: false, explanation: "Without air resistance, ALL objects fall at the same rate (9.8 m/s²) regardless of mass! Galileo demonstrated this. A feather and a hammer dropped on the Moon land at the same time." },
+            { statement: "Kinetic energy can never be negative.", answer: true, explanation: "KE = ½mv² — since mass is always positive and velocity squared is always positive, kinetic energy is ALWAYS positive or zero (when the object is at rest)." },
+            { statement: "An object moving at constant velocity has zero acceleration.", answer: true, explanation: "Acceleration is the CHANGE in velocity. If velocity isn't changing (constant speed in a straight line), acceleration is zero — even if the object is moving very fast!" },
+            { statement: "Potential energy depends on the speed of an object.", answer: false, explanation: "Gravitational PE = mgh depends on mass, gravity, and HEIGHT — not speed. Kinetic energy is what depends on speed. PE is about position, KE is about motion!" },
+            { statement: "A car parked on top of a hill has potential energy.", answer: true, explanation: "Yes! Even though the car isn't moving (zero KE), it has gravitational PE due to its height. If the brakes released, PE would convert to KE as it rolls downhill." },
+            { statement: "Doubling the mass of an object doubles its kinetic energy.", answer: true, explanation: "KE = ½mv². If mass doubles (2m) and speed stays the same: KE = ½(2m)v² = 2(½mv²). Mass has a direct (linear) relationship with KE." },
+            { statement: "Acceleration always means an object is speeding up.", answer: false, explanation: "Acceleration means a change in velocity — this includes speeding up, slowing down, OR changing direction! A car going around a curve at constant speed is still accelerating." },
+            { statement: "Energy can be created and destroyed.", answer: false, explanation: "The Law of Conservation of Energy states that energy cannot be created or destroyed — only transformed from one form to another. The total energy in a closed system remains constant." },
+            { statement: "A stretched spring stores elastic potential energy.", answer: true, explanation: "Yes! Elastic PE = ½kx² where k is the spring constant and x is the displacement. This stored energy converts to KE when the spring is released." },
+            { statement: "An astronaut floating in the ISS experiences zero gravity.", answer: false, explanation: "The ISS is in free fall around Earth — gravity is still ~90% as strong as on the surface! Astronauts experience microgravity (apparent weightlessness) because they're falling at the same rate as the station." }
+        ];
+
+        // ===== FILL IN THE BLANK =====
+        const fillQuestions = [
+            { sentence: "Kinetic energy is the energy of ___.", blank: "motion", options: ["motion", "height", "temperature", "sound"] },
+            { sentence: "The formula for acceleration is a = ___ / Δt.", blank: "Δv", options: ["Δv", "Δd", "F", "m"] },
+            { sentence: "Gravitational PE increases as an object's ___ increases.", blank: "height", options: ["speed", "height", "color", "temperature"] },
+            { sentence: "In KE = ½mv², the 'v' stands for ___.", blank: "velocity", options: ["volume", "velocity", "voltage", "vacuum"] },
+            { sentence: "Acceleration is measured in meters per second ___.", blank: "squared", options: ["cubed", "squared", "halved", "divided"] },
+            { sentence: "The law of ___ of energy states energy cannot be created or destroyed.", blank: "conservation", options: ["conservation", "destruction", "creation", "gravitation"] },
+            { sentence: "PE = mgh, where 'g' represents gravitational ___.", blank: "acceleration", options: ["force", "acceleration", "mass", "energy"] },
+            { sentence: "When a ball falls, ___ energy converts to kinetic energy.", blank: "potential", options: ["thermal", "potential", "nuclear", "chemical"] },
+            { sentence: "The unit of measurement for force is the ___.", blank: "Newton", options: ["Joule", "Watt", "Newton", "Pascal"] },
+            { sentence: "An object at rest has ___ kinetic energy.", blank: "zero", options: ["maximum", "zero", "negative", "infinite"] }
+        ];
+
+        // ===== CALCULATION DATA =====
+        const calcQuestions = [
+            {
+                visual: "🏎️",
+                problem: "A car accelerates from <span class='calc-given'>0 m/s</span> to <span class='calc-given'>20 m/s</span> in <span class='calc-given'>5 seconds</span>. What is the acceleration?",
+                formula: "a = Δv / Δt = (20 - 0) / 5",
+                options: ["2 m/s²", "4 m/s²", "10 m/s²", "100 m/s²"],
+                correct: 1,
+                explanation: "a = Δv/Δt = (20 - 0)/5 = 20/5 = 4 m/s². The car gains 4 m/s of speed every second!"
+            },
+            {
+                visual: "⚽",
+                problem: "A <span class='calc-given'>0.5 kg</span> soccer ball is kicked at <span class='calc-given'>10 m/s</span>. What is its kinetic energy?",
+                formula: "KE = ½mv² = ½ × 0.5 × 10��",
+                options: ["5 J", "25 J", "50 J", "100 J"],
+                correct: 1,
+                explanation: "KE = ½mv² = ½ × 0.5 × (10)² = ½ × 0.5 × 100 = 25 Joules."
+            },
+            {
+                visual: "🧗",
+                problem: "A <span class='calc-given'>60 kg</span> climber is <span class='calc-given'>15 m</span> above ground. What is their gravitational PE? (g = 10 m/s²)",
+                formula: "PE = mgh = 60 × 10 × 15",
+                options: ["900 J", "4,500 J", "9,000 J", "90 J"],
+                correct: 2,
+                explanation: "PE = mgh = 60 × 10 × 15 = 9,000 Joules. That's a lot of stored energy!"
+            },
+            {
+                visual: "🚲",
+                problem: "A bike slows from <span class='calc-given'>12 m/s</span> to <span class='calc-given'>4 m/s</span> in <span class='calc-given'>4 seconds</span>. What is the acceleration?",
+                formula: "a = Δv / Δt = (4 - 12) / 4",
+                options: ["2 m/s²", "-2 m/s²", "4 m/s²", "-4 m/s²"],
+                correct: 1,
+                explanation: "a = (4 - 12)/4 = -8/4 = -2 m/s². The negative sign means deceleration (slowing down)!"
+            },
+            {
+                visual: "🎾",
+                problem: "A <span class='calc-given'>0.06 kg</span> tennis ball moves at <span class='calc-given'>50 m/s</span>. What is its KE?",
+                formula: "KE = ½mv² = ½ × 0.06 × 50²",
+                options: ["75 J", "150 J", "37.5 J", "1.5 J"],
+                correct: 0,
+                explanation: "KE = ½ × 0.06 × (50)² = ½ × 0.06 × 2500 = 75 Joules. A small ball with high speed packs a punch!"
+            },
+            {
+                visual: "📦",
+                problem: "A <span class='calc-given'>5 kg</span> box sits on a shelf <span class='calc-given'>3 m</span> high. What is its PE? (g = 10 m/s²)",
+                formula: "PE = mgh = 5 × 10 × 3",
+                options: ["50 J", "100 J", "150 J", "15 J"],
+                correct: 2,
+                explanation: "PE = mgh = 5 × 10 × 3 = 150 Joules of gravitational potential energy stored."
+            },
+            {
+                visual: "🚀",
+                problem: "A rocket accelerates at <span class='calc-given'>30 m/s²</span> for <span class='calc-given'>10 seconds</span> from rest. What is its final velocity?",
+                formula: "v = u + at = 0 + 30 × 10",
+                options: ["30 m/s", "100 m/s", "300 m/s", "3 m/s"],
+                correct: 2,
+                explanation: "v = u + at = 0 + (30 × 10) = 300 m/s. Starting from rest (u=0), the rocket reaches 300 m/s!"
+            },
+            {
+                visual: "🏀",
+                problem: "A <span class='calc-given'>0.6 kg</span> basketball is held <span class='calc-given'>2 m</span> high. Just before it hits the ground, what is its KE? (g = 10 m/s², ignore air resistance)",
+                formula: "KE at bottom = PE at top = mgh",
+                options: ["6 J", "12 J", "1.2 J", "120 J"],
+                correct: 1,
+                explanation: "By conservation of energy, ALL the PE converts to KE: KE = PE = mgh = 0.6 × 10 × 2 = 12 Joules!"
+            }
+        ];
+
+        // ===== MATCHING DATA =====
+        const matchPairs = [
+            { symbol: "⚡", concept: "a = Δv/Δt", name: "Acceleration" },
+            { symbol: "🔥", concept: "KE = ½mv²", name: "Kinetic Energy" },
+            { symbol: "🏔️", concept: "PE = mgh", name: "Potential Energy" },
+            { symbol: "📏", concept: "m/s²", name: "Accel. Unit" },
+            { symbol: "⚖️", concept: "Joule (J)", name: "Energy Unit" },
+            { symbol: "🔄", concept: "Energy Conservation", name: "Cannot Create/Destroy" }
+        ];
+
+        // ===== SORT DATA =====
+        const sortData = {
+            items: [
+                { text: "A car speeding on a highway", category: "ke" },
+                { text: "A book on a high shelf", category: "pe" },
+                { text: "A bird flying through the air", category: "ke" },
+                { text: "Water held behind a dam", category: "pe" },
+                { text: "A rolling bowling ball", category: "ke" },
+                { text: "A stretched rubber band", category: "pe" },
+                { text: "A bullet traveling through the air", category: "ke" },
+                { text: "A skier at the top of a slope", category: "pe" },
+                { text: "A spinning windmill blade", category: "ke" },
+                { text: "A rock balanced on a cliff edge", category: "pe" },
+                { text: "A sprinting cheetah", category: "ke" },
+                { text: "A compressed spring", category: "pe" }
+            ],
+            categories: {
+                ke: "🔥 Kinetic Energy",
+                pe: "🏔️ Potential Energy"
+            }
+        };
+
+        // ===== LESSON DATA =====
+        const lessons = {
+            acceleration: {
+                title: "🏎️ Acceleration",
+                pages: [
+                    {
+                        heading: "What is Acceleration?",
+                        visual: "🏎️💨",
+                        content: `<p class="lesson-text"><strong>Acceleration</strong> is the rate at which an object's velocity changes over time. Whenever something speeds up, slows down, or changes direction, it's accelerating!</p>
+                        <div class="lesson-formula">
+                            <div class="formula">a = Δv / Δt</div>
+                            <div class="formula-meaning">acceleration = change in velocity ÷ change in time</div>
+                        </div>
+                        <p class="lesson-text">Acceleration is a <strong>vector quantity</strong> — it has both magnitude (how much) and direction (which way). It's measured in <strong>meters per second squared (m/s²)</strong>.</p>
+                        <div class="lesson-highlight">
+                            <strong>Key Insight:</strong> Velocity and acceleration are different! An object can move at high speed with zero acceleration (constant velocity) or be momentarily at rest but accelerating (like a ball at the top of its throw — it's about to come back down!).
+                        </div>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">m/s²</span><span class="lesson-fact-desc">Unit of acceleration</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">9.8 m/s²</span><span class="lesson-fact-desc">Gravity on Earth</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">Vector</span><span class="lesson-fact-desc">Has magnitude & direction</span></div>
+                        </div>`
+                    },
+                    {
+                        heading: "Newton's Second Law: F = ma",
+                        visual: "📐⚖️",
+                        content: `<p class="lesson-text">Acceleration doesn't just happen on its own — it requires a <strong>net force</strong>. Newton's Second Law connects force, mass, and acceleration:</p>
+                        <div class="lesson-formula">
+                            <div class="formula">F = m × a</div>
+                            <div class="formula-meaning">Force (Newtons) = mass (kg) × acceleration (m/s²)</div>
+                        </div>
+                        <p class="lesson-text">This can be rearranged to find acceleration: <strong>a = F / m</strong>. This tells us:</p>
+                        <div class="lesson-highlight">
+                            • More force → more acceleration<br>
+                            • More mass → less acceleration (for the same force)<br><br>
+                            That's why it's easy to push an empty shopping cart but hard to push a full one — same force, but more mass means less acceleration!
+                        </div>
+                        <div class="lesson-example">
+                            <div class="lesson-example-title">📝 EXAMPLE</div>
+                            <p class="lesson-text">A 1,000 kg car is pushed with 3,000 N of force. What is the acceleration?<br><br>
+                            a = F / m = 3,000 / 1,000 = <strong>3 m/s²</strong></p>
+                        </div>`
+                    },
+                    {
+                        heading: "Types of Acceleration",
+                        visual: "📊🔄",
+                        content: `<p class="lesson-text">Acceleration comes in different forms:</p>
+                        <div class="lesson-highlight">
+                            <strong>1. Positive Acceleration (Speeding Up)</strong><br>
+                            When a car steps on the gas and goes from 0 to 60 mph, it has positive acceleration. Velocity increases over time.
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>2. Negative Acceleration / Deceleration (Slowing Down)</strong><br>
+                            When you hit the brakes, the car decelerates. Velocity decreases over time. Mathematically, the acceleration value is negative.
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>3. Centripetal Acceleration (Changing Direction)</strong><br>
+                            Even if an object moves at constant speed, going around a curve means changing direction — that's still acceleration! This is centripetal (center-seeking) acceleration.
+                        </div>
+                        <div class="lesson-example">
+                            <div class="lesson-example-title">📝 EXAMPLE — DECELERATION</div>
+                            <p class="lesson-text">A bike going 15 m/s brakes to 5 m/s in 2 seconds.<br>
+                            a = (5 - 15) / 2 = -10 / 2 = <strong>-5 m/s²</strong><br>
+                            The negative sign means it's slowing down!</p>
+                        </div>`
+                    },
+                    {
+                        heading: "Free Fall & Gravity",
+                        visual: "🍎⬇️",
+                        content: `<p class="lesson-text">One of the most important types of acceleration is <strong>gravitational acceleration</strong> ��� the acceleration of objects falling under gravity.</p>
+                        <div class="lesson-formula">
+                            <div class="formula">g ≈ 9.8 m/s²</div>
+                            <div class="formula-meaning">All objects near Earth's surface accelerate downward at this rate</div>
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>Galileo's Discovery:</strong> All objects fall at the same rate regardless of their mass (ignoring air resistance). A feather and a bowling ball dropped in a vacuum land at the same time! Apollo 15 astronaut David Scott proved this on the Moon in 1971.
+                        </div>
+                        <p class="lesson-text"><strong>What g = 9.8 m/s² means:</strong> Every second an object falls, its speed increases by 9.8 m/s. After 1 second: 9.8 m/s. After 2 seconds: 19.6 m/s. After 3 seconds: 29.4 m/s!</p>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">1.6 m/s²</span><span class="lesson-fact-desc">Gravity on the Moon</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">3.7 m/s²</span><span class="lesson-fact-desc">Gravity on Mars</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">24.8 m/s²</span><span class="lesson-fact-desc">Gravity on Jupiter</span></div>
+                        </div>`
+                    }
+                ]
+            },
+            kinetic: {
+                title: "🔥 Kinetic Energy",
+                pages: [
+                    {
+                        heading: "What is Kinetic Energy?",
+                        visual: "🔥💨",
+                        content: `<p class="lesson-text"><strong>Kinetic Energy (KE)</strong> is the energy an object possesses due to its motion. Anything that moves has kinetic energy �� from a tiny electron to a massive planet!</p>
+                        <div class="lesson-formula">
+                            <div class="formula">KE = ½mv²</div>
+                            <div class="formula-meaning">KE = ½ × mass (kg) × velocity² (m/s)²</div>
+                        </div>
+                        <p class="lesson-text">Key points about kinetic energy:</p>
+                        <div class="lesson-highlight">
+                            • KE is always <strong>zero or positive</strong> — never negative<br>
+                            • KE depends on <strong>mass linearly</strong> — double the mass = double the KE<br>
+                            • KE depends on <strong>velocity squared</strong> — double the speed = 4× the KE!<br>
+                            • Unit: <strong>Joule (J)</strong> = kg⋅m²/s²
+                        </div>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">½mv²</span><span class="lesson-fact-desc">Kinetic Energy Formula</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">Joule</span><span class="lesson-fact-desc">Unit of Energy</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">v²</span><span class="lesson-fact-desc">Speed has squared effect</span></div>
+                        </div>`
+                    },
+                    {
+                        heading: "Why Velocity Squared Matters",
+                        visual: "🚗💥",
+                        content: `<p class="lesson-text">The fact that velocity is <strong>squared</strong> in the KE formula has enormous real-world implications, especially for safety!</p>
+                        <div class="lesson-highlight">
+                            <strong>Car Safety Example:</strong><br>
+                            • Car at 30 mph: KE = ½m(30)² = 450m<br>
+                            • Car at 60 mph: KE = ½m(60)² = 1800m<br>
+                            • Doubling speed = <strong>4× the kinetic energy!</strong><br><br>
+                            This is why car crashes at high speed are so much more dangerous — and why stopping distance increases dramatically with speed.
+                        </div>
+                        <div class="lesson-example">
+                            <div class="lesson-example-title">📝 EXAMPLE</div>
+                            <p class="lesson-text">A 1,500 kg car travels at 20 m/s (about 45 mph).<br>
+                            KE = ½ × 1,500 × (20)²<br>
+                            KE = ½ × 1,500 × 400<br>
+                            KE = <strong>300,000 Joules (300 kJ)!</strong><br><br>
+                            That's enough energy to lift a 30-ton weight one meter off the ground!</p>
+                        </div>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">4×</span><span class="lesson-fact-desc">KE increase when speed doubles</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">9×</span><span class="lesson-fact-desc">KE increase when speed triples</span></div>
+                        </div>`
+                    },
+                    {
+                        heading: "KE in the Real World",
+                        visual: "🌍⚡",
+                        content: `<p class="lesson-text">Kinetic energy is everywhere around us and powers many aspects of our world!</p>
+                        <div class="lesson-highlight">
+                            <strong>🌬️ Wind Energy:</strong> Wind turbines convert the KE of moving air molecules into electrical energy. Faster winds = much more energy (v² effect)!
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>💧 Hydropower:</strong> Falling water's KE spins turbines. The faster the water flows, the more electricity generated.
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>🎱 Collisions:</strong> When billiard balls collide, KE transfers between them. In elastic collisions, total KE is conserved!
+                        </div>
+                        <p class="lesson-text"><strong>The Work-Energy Theorem</strong> states that the net work done on an object equals its change in KE: W = ΔKE. This connects force, distance, and energy!</p>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">17,500 mph</span><span class="lesson-fact-desc">ISS speed = enormous KE</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">2.5 GJ</span><span class="lesson-fact-desc">KE of a Boeing 747 at cruise</span></div>
+                        </div>`
+                    },
+                    {
+                        heading: "KE and Temperature",
+                        visual: "🌡️🔬",
+                        content: `<p class="lesson-text">Here's a mind-blowing connection: <strong>temperature IS kinetic energy</strong> at the molecular level!</p>
+                        <div class="lesson-highlight">
+                            The temperature of a substance is a measure of the <strong>average kinetic energy of its molecules</strong>. When you heat water, you're making the water molecules move faster — increasing their KE!
+                        </div>
+                        <p class="lesson-text"><strong>Absolute zero</strong> (−273.15°C or 0 Kelvin) is the theoretical temperature where all molecular motion stops — meaning zero kinetic energy at the molecular level. It has never been fully reached!</p>
+                        <div class="lesson-example">
+                            <div class="lesson-example-title">📝 TYPES OF KINETIC ENERGY</div>
+                            <p class="lesson-text">
+                            • <strong>Translational KE:</strong> Objects moving from place to place<br>
+                            • <strong>Rotational KE:</strong> Objects spinning (wheels, planets)<br>
+                            • <strong>Vibrational KE:</strong> Molecules vibrating (heat energy)<br>
+                            All follow the same principle: energy of motion!</p>
+                        </div>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">-273°C</span><span class="lesson-fact-desc">Absolute zero (0 Kelvin)</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">500 m/s</span><span class="lesson-fact-desc">Average speed of air molecules</span></div>
+                        </div>`
+                    }
+                ]
+            },
+            potential: {
+                title: "🏔️ Potential Energy",
+                pages: [
+                    {
+                        heading: "What is Potential Energy?",
+                        visual: "🏔️📦",
+                        content: `<p class="lesson-text"><strong>Potential Energy (PE)</strong> is stored energy that an object has due to its position, condition, or configuration. It's energy waiting to be released!</p>
+                        <div class="lesson-formula">
+                            <div class="formula">PE = mgh</div>
+                            <div class="formula-meaning">PE = mass (kg) × gravity (m/s²) × height (m)</div>
+                        </div>
+                        <p class="lesson-text">The most common type is <strong>gravitational potential energy</strong> — energy stored because of an object's height above a reference point (usually the ground).</p>
+                        <div class="lesson-highlight">
+                            <strong>Think of it this way:</strong> When you lift a book onto a shelf, you're doing work against gravity. That work doesn't disappear — it gets stored as gravitational PE in the book. If the book falls, that PE converts back to KE!
+                        </div>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">mgh</span><span class="lesson-fact-desc">Gravitational PE Formula</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">Joule</span><span class="lesson-fact-desc">Unit (same as KE)</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">Position</span><span class="lesson-fact-desc">PE depends on position</span></div>
+                        </div>`
+                    },
+                    {
+                        heading: "Types of Potential Energy",
+                        visual: "🔋🏹",
+                        content: `<p class="lesson-text">There are several types of potential energy:</p>
+                        <div class="lesson-highlight">
+                            <strong>1. Gravitational PE</strong> — Energy due to height: PE = mgh<br>
+                            Examples: Water behind a dam, a skier at the top of a slope, a book on a shelf
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>2. Elastic PE</strong> — Energy stored in stretched or compressed objects: PE = ½kx²<br>
+                            Examples: Stretched rubber band, compressed spring, drawn bow, trampoline
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>3. Chemical PE</strong> — Energy stored in chemical bonds<br>
+                            Examples: Food, batteries, gasoline, dynamite
+                        </div>
+                        <div class="lesson-example">
+                            <div class="lesson-example-title">📝 ELASTIC PE FORMULA</div>
+                            <div class="lesson-formula">
+                                <div class="formula">PE = ½kx²</div>
+                                <div class="formula-meaning">k = spring constant (N/m), x = displacement (m)</div>
+                            </div>
+                            <p class="lesson-text">Notice the x² — compressing a spring twice as much stores 4× the energy!</p>
+                        </div>`
+                    },
+                    {
+                        heading: "Conservation of Energy",
+                        visual: "🎢🔄",
+                        content: `<p class="lesson-text">The <strong>Law of Conservation of Energy</strong> is one of the most fundamental laws in all of physics:</p>
+                        <div class="lesson-formula">
+                            <div class="formula">Total Energy = KE + PE = Constant</div>
+                            <div class="formula-meaning">Energy cannot be created or destroyed, only transformed</div>
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>🎢 Roller Coaster Example:</strong><br>
+                            • Top of hill: Maximum PE, minimum KE (slow)<br>
+                            • Going down: PE decreases, KE increases (speeds up)<br>
+                            • Bottom: Minimum PE, maximum KE (fastest point)<br>
+                            • Going up next hill: KE converts back to PE (slows down)<br><br>
+                            The total energy stays the same throughout! (Minus a little lost to friction/heat)
+                        </div>
+                        <div class="lesson-example">
+                            <div class="lesson-example-title">📝 EXAMPLE</div>
+                            <p class="lesson-text">A 2 kg ball is dropped from 5 m height.<br>
+                            At top: PE = 2 × 10 × 5 = <strong>100 J</strong>, KE = 0 J<br>
+                            At bottom: PE = 0 J, KE = <strong>100 J</strong><br>
+                            Total is always 100 J! We can even find the speed at the bottom:<br>
+                            100 = ½(2)v² → v�� = 100 → v = <strong>10 m/s</strong></p>
+                        </div>`
+                    },
+                    {
+                        heading: "PE in the Real World",
+                        visual: "🌊⚡",
+                        content: `<p class="lesson-text">Potential energy is used in countless real-world applications:</p>
+                        <div class="lesson-highlight">
+                            <strong>🌊 Hydroelectric Dams:</strong> Water stored at height has enormous gravitational PE. When released, PE converts to KE of flowing water, which spins turbines to generate electricity. The Hoover Dam produces enough power for 1.3 million people!
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>🏹 Bows & Catapults:</strong> Drawing a bow stores elastic PE. Releasing converts it to KE of the arrow. Medieval trebuchets used gravitational PE of heavy counterweights to launch projectiles!
+                        </div>
+                        <div class="lesson-highlight">
+                            <strong>🔋 Pumped Storage:</strong> Some power plants pump water uphill during low-demand hours (storing PE) and release it during high-demand hours (converting back to electricity). It's like a giant battery!
+                        </div>
+                        <div class="lesson-fact-grid">
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">2,080 MW</span><span class="lesson-fact-desc">Hoover Dam power capacity</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">726 ft</span><span class="lesson-fact-desc">Height of Hoover Dam</span></div>
+                            <div class="lesson-fact-card"><span class="lesson-fact-number">80%</span><span class="lesson-fact-desc">Efficiency of pumped storage</span></div>
+                        </div>
+                        <div class="lesson-example">
+                            <div class="lesson-example-title">💡 FINAL THOUGHT</div>
+                            <p class="lesson-text">Understanding PE, KE, and acceleration helps us design everything from safer cars to renewable energy systems. These aren't just formulas — they're the fundamental rules that govern how our universe works!</p>
+                        </div>`
+                    }
+                ]
+            }
+        };
+
+        // ===== SCREEN MANAGEMENT =====
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+            updateTotalScore();
+        }
+
+        function confirmExit() {
+            if (confirm('Are you sure you want to exit? Your progress in this game will be lost.')) {
+                showScreen('mainMenu');
+            }
+        }
+
+        function updateTotalScore() {
+            document.getElementById('totalScore').textContent = totalScore;
+        }
+
+        function showFeedback(isCorrect) {
+            const overlay = document.getElementById('feedbackOverlay');
+            const text = document.getElementById('feedbackText');
+            text.textContent = isCorrect ? '✓ Correct!' : '✗ Incorrect';
+            text.className = 'feedback-text ' + (isCorrect ? 'correct' : 'wrong');
+            overlay.classList.add('show');
+            setTimeout(() => overlay.classList.remove('show'), 1000);
+        }
+
+        // ===== START GAME =====
+        function startGame(type) {
+            currentGame = type;
+            currentQuestion = 0;
+            gameScore = 0;
+            answeredQuestions = [];
+            document.getElementById('gameScore').textContent = '0';
+            document.getElementById('nextBtn').classList.remove('visible');
+            document.getElementById('explanation').classList.remove('visible');
+
+            switch(type) {
+                case 'quiz': startQuiz(); break;
+                case 'truefalse': startTF(); break;
+                case 'fillin': startFill(); break;
+                case 'matching': startMatch(); break;
+                case 'calc': startCalc(); break;
+                case 'sort': startSort(); break;
+            }
+            showScreen('gameScreen');
+        }
+
+        function updateGameUI(title, current, total) {
+            document.getElementById('gameTitle').textContent = title;
+            document.getElementById('gameProgress').textContent = `${current + 1}/${total}`;
+            document.getElementById('factText').textContent = getRandomFact();
+            document.getElementById('nextBtn').classList.remove('visible');
+            document.getElementById('explanation').classList.remove('visible');
+        }
+
+        // ===== QUIZ =====
+        function startQuiz() {
+            gameData = [...quizQuestions].sort(() => Math.random() - 0.5);
+            showQuizQ();
+        }
+
+        function showQuizQ() {
+            if (currentQuestion >= gameData.length) { showResults(); return; }
+            const q = gameData[currentQuestion];
+            updateGameUI('🧪 Physics Quiz', currentQuestion, gameData.length);
+
+            let dots = gameData.map((_, i) => {
+                let cls = 'quiz-dot';
+                if (answeredQuestions[i] === true) cls += ' correct';
+                else if (answeredQuestions[i] === false) cls += ' wrong';
+                else if (i === currentQuestion) cls += ' active';
+                return `<div class="${cls}"></div>`;
+            }).join('');
+
+            let answers = q.answers.map((a, i) => {
+                const labels = ['A', 'B', 'C', 'D'];
+                return `<button class="answer-btn" onclick="answerQuiz(${i})">
+                    <span class="answer-label">${labels[i]}</span>${a}
+                </button>`;
+            }).join('');
+
+            document.getElementById('gameContent').innerHTML = `
+                <div class="quiz-container">
+                    <div class="quiz-progress">${dots}</div>
+                    <div class="question-number">Question ${currentQuestion + 1} of ${gameData.length}</div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="answers-grid">${answers}</div>
+                </div>`;
+        }
+
+        function answerQuiz(idx) {
+            const q = gameData[currentQuestion];
+            const btns = document.querySelectorAll('.answer-btn');
+            btns.forEach(b => b.disabled = true);
+            btns[q.correct].classList.add('correct');
+
+            const isCorrect = idx === q.correct;
+            if (!isCorrect) btns[idx].classList.add('wrong');
+            if (isCorrect) { gameScore++; document.getElementById('gameScore').textContent = gameScore; }
+            answeredQuestions[currentQuestion] = isCorrect;
+
+            showFeedback(isCorrect);
+            document.getElementById('explanationText').textContent = q.explanation;
+            document.getElementById('explanation').classList.add('visible');
+            document.getElementById('nextBtn').classList.add('visible');
+        }
+
+        // ===== TRUE/FALSE =====
+        function startTF() {
+            gameData = [...tfQuestions].sort(() => Math.random() - 0.5).slice(0, 10);
+            showTFQ();
+        }
+
+        function showTFQ() {
+            if (currentQuestion >= gameData.length) { showResults(); return; }
+            const q = gameData[currentQuestion];
+            updateGameUI('✅ Fact or Fiction', currentQuestion, gameData.length);
+
+            document.getElementById('gameContent').innerHTML = `
+                <div class="tf-container">
+                    <div class="question-number">Statement ${currentQuestion + 1} of ${gameData.length}</div>
+                    <div class="tf-statement">"${q.statement}"</div>
+                    <div class="tf-buttons">
+                        <button class="tf-btn true-btn" onclick="answerTF(true)">✓ TRUE</button>
+                        <button class="tf-btn false-btn" onclick="answerTF(false)">✗ FALSE</button>
+                    </div>
+                </div>`;
+        }
+
+        function answerTF(answer) {
+            const q = gameData[currentQuestion];
+            const isCorrect = answer === q.answer;
+            const btns = document.querySelectorAll('.tf-btn');
+            btns.forEach(b => b.disabled = true);
+
+            if (isCorrect) { gameScore++; document.getElementById('gameScore').textContent = gameScore; }
+
+            btns.forEach(b => {
+                if ((b.classList.contains('true-btn') && q.answer) || (b.classList.contains('false-btn') && !q.answer)) {
+                    b.style.boxShadow = '0 0 30px rgba(16, 185, 129, 0.5)';
+                    b.style.transform = 'scale(1.1)';
+                }
+            });
+
+            showFeedback(isCorrect);
+            document.getElementById('explanationText').textContent = q.explanation;
+            document.getElementById('explanation').classList.add('visible');
+            document.getElementById('nextBtn').classList.add('visible');
+        }
+
+        // ===== FILL IN BLANK =====
+        function startFill() {
+            gameData = [...fillQuestions].sort(() => Math.random() - 0.5).slice(0, 10);
+            showFillQ();
+        }
+
+        function showFillQ() {
+            if (currentQuestion >= gameData.length) { showResults(); return; }
+            const q = gameData[currentQuestion];
+            updateGameUI('✏️ Fill the Formula', currentQuestion, gameData.length);
+
+            const sHTML = q.sentence.replace('___', `<span class="fill-blank" id="fillBlank">???</span>`);
+            const opts = [...q.options].sort(() => Math.random() - 0.5);
+            const optsHTML = opts.map(o => `<button class="fill-option" onclick="answerFill('${o}')">${o}</button>`).join('');
+
+            document.getElementById('gameContent').innerHTML = `
+                <div class="fill-container">
+                    <div class="question-number">Sentence ${currentQuestion + 1} of ${gameData.length}</div>
+                    <div class="fill-sentence">${sHTML}</div>
+                    <div class="fill-options">${optsHTML}</div>
+                </div>`;
+        }
+
+        function answerFill(answer) {
+            const q = gameData[currentQuestion];
+            const isCorrect = answer === q.blank;
+            const blank = document.getElementById('fillBlank');
+            blank.textContent = answer;
+            blank.classList.add(isCorrect ? 'correct' : 'wrong');
+
+            if (!isCorrect) {
+                setTimeout(() => { blank.textContent = q.blank; blank.className = 'fill-blank correct'; }, 1200);
+            }
+            if (isCorrect) { gameScore++; document.getElementById('gameScore').textContent = gameScore; }
+
+            document.querySelectorAll('.fill-option').forEach(b => {
+                b.classList.add('used');
+                if (b.textContent === q.blank) b.style.borderColor = '#10b981';
+            });
+
+            showFeedback(isCorrect);
+            document.getElementById('nextBtn').classList.add('visible');
+        }
+
+        // ===== MATCHING =====
+        function startMatch() {
+            matchedPairs = 0;
+            flippedCards = [];
+            canFlip = true;
+            gameScore = 0;
+            document.getElementById('gameTitle').textContent = '🃏 Concept Match';
+            document.getElementById('gameProgress').textContent = '0/6';
+            document.getElementById('gameScore').textContent = '0';
+            document.getElementById('factText').textContent = getRandomFact();
+            document.getElementById('nextBtn').classList.remove('visible');
+            document.getElementById('explanation').classList.remove('visible');
+
+            let cards = [];
+            matchPairs.forEach((p, i) => {
+                cards.push({ pairId: i, type: 'symbol', display: p.symbol, label: p.name });
+                cards.push({ pairId: i, type: 'text', display: p.concept, label: p.name });
+            });
+            cards.sort(() => Math.random() - 0.5);
+            matchCards = cards;
+
+            let html = `<div style="text-align:center;margin-bottom:15px;color:#a78bfa;">Match each symbol with its formula or concept!</div><div class="match-grid">`;
+            cards.forEach((card, idx) => {
+                html += `<div class="match-card" onclick="flipCard(${idx})" data-idx="${idx}">
+                    <div class="card-hidden">❓</div>
+                    <div class="card-content">
+                        <div class="card-emoji">${card.type === 'symbol' ? card.display : ''}</div>
+                        <div class="card-text">${card.type === 'text' ? card.display : card.label}</div>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            document.getElementById('gameContent').innerHTML = html;
+        }
+
+        function flipCard(idx) {
+            if (!canFlip) return;
+            const cards = document.querySelectorAll('.match-card');
+            const cardEl = cards[idx];
+            if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+            cardEl.classList.add('flipped');
+            flippedCards.push({ idx, card: matchCards[idx], element: cardEl });
+
+            if (flippedCards.length === 2) {
+                canFlip = false;
+                const [a, b] = flippedCards;
+                if (a.card.pairId === b.card.pairId && a.card.type !== b.card.type) {
+                    setTimeout(() => {
+                        a.element.classList.add('matched');
+                        b.element.classList.add('matched');
+                        matchedPairs++;
+                        gameScore += 2;
+                        document.getElementById('gameScore').textContent = gameScore;
+                        document.getElementById('gameProgress').textContent = `${matchedPairs}/${matchPairs.length}`;
+                        document.getElementById('factText').textContent = getRandomFact();
+                        showFeedback(true);
+                        flippedCards = [];
+                        canFlip = true;
+                        if (matchedPairs === matchPairs.length) setTimeout(() => showResults(), 800);
+                    }, 400);
+                } else {
+                    setTimeout(() => {
+                        a.element.classList.remove('flipped');
+                        b.element.classList.remove('flipped');
+                        flippedCards = [];
+                        canFlip = true;
+                    }, 900);
+                }
+            }
+        }
+
+        // ===== CALCULATION =====
+        function startCalc() {
+            gameData = [...calcQuestions].sort(() => Math.random() - 0.5).slice(0, 8);
+            showCalcQ();
+        }
+
+        function showCalcQ() {
+            if (currentQuestion >= gameData.length) { showResults(); return; }
+            const q = gameData[currentQuestion];
+            updateGameUI('🔢 Calculation Challenge', currentQuestion, gameData.length);
+
+            const optsHTML = q.options.map((o, i) => `<button class="calc-option" onclick="answerCalc(${i})">${o}</button>`).join('');
+
+            document.getElementById('gameContent').innerHTML = `
+                <div class="calc-container">
+                    <div class="calc-scenario">
+                        <div class="calc-visual">${q.visual}</div>
+                        <div class="calc-problem">${q.problem}</div>
+                    </div>
+                    <div class="formula-display">
+                        <div class="formula">${q.formula}</div>
+                        <div class="formula-label">Apply the formula!</div>
+                    </div>
+                    <div class="calc-options">${optsHTML}</div>
+                </div>`;
+        }
+
+        function answerCalc(idx) {
+            const q = gameData[currentQuestion];
+            const btns = document.querySelectorAll('.calc-option');
+            btns.forEach(b => b.disabled = true);
+            btns[q.correct].classList.add('correct');
+
+            const isCorrect = idx === q.correct;
+            if (!isCorrect) btns[idx].classList.add('wrong');
+            if (isCorrect) { gameScore++; document.getElementById('gameScore').textContent = gameScore; }
+
+            showFeedback(isCorrect);
+            document.getElementById('explanationText').textContent = q.explanation;
+            document.getElementById('explanation').classList.add('visible');
+            document.getElementById('nextBtn').classList.add('visible');
+        }
+
+        // ===== ENERGY SORTER =====
+        function startSort() {
+            sortState = { placed: {}, items: [...sortData.items].sort(() => Math.random() - 0.5) };
+            document.getElementById('gameTitle').textContent = '📦 Energy Sorter';
+            document.getElementById('gameProgress').textContent = `0/${sortData.items.length}`;
+            document.getElementById('gameScore').textContent = '0';
+            document.getElementById('factText').textContent = getRandomFact();
+            document.getElementById('nextBtn').classList.remove('visible');
+            document.getElementById('explanation').classList.remove('visible');
+            gameScore = 0;
+            renderSort();
+        }
+
+        function renderSort() {
+            let itemsHTML = sortState.items.map((item, i) => {
+                const placed = sortState.placed[i] !== undefined;
+                return `<div class="sort-item ${placed ? 'placed' : ''}" onclick="selectSortItem(${i})">${item.text}</div>`;
+            }).join('');
+
+            let zonesHTML = Object.keys(sortData.categories).map(cat => {
+                const placedItems = Object.entries(sortState.placed)
+                    .filter(([_, c]) => c === cat)
+                    .map(([idx, _]) => {
+                        const item = sortState.items[idx];
+                        const correct = item.category === cat;
+                        return `<div class="sort-placed ${correct ? 'correct-place' : 'wrong-place'}">${item.text}</div>`;
+                    }).join('');
+                return `<div class="sort-zone" onclick="dropInZone('${cat}')">
+                    <div class="sort-zone-label">${sortData.categories[cat]}</div>
+                    <div class="sort-zone-items">${placedItems}</div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('gameContent').innerHTML = `
+                <div class="sort-container">
+                    <div class="sort-instruction">Tap an item, then tap the correct energy category!</div>
+                    <div class="sort-item-pool">${itemsHTML}</div>
+                    <div class="sort-zones">${zonesHTML}</div>
+                </div>`;
+        }
+
+        let selectedSortItem = null;
+
+        function selectSortItem(idx) {
+            if (sortState.placed[idx] !== undefined) return;
+            selectedSortItem = idx;
+            document.querySelectorAll('.sort-item').forEach((el, i) => {
+                el.style.borderColor = i === idx ? '#fbbf24' : '';
+                el.style.boxShadow = i === idx ? '0 0 20px rgba(251,191,36,0.3)' : '';
+            });
+        }
+
+        function dropInZone(cat) {
+            if (selectedSortItem === null) return;
+            const item = sortState.items[selectedSortItem];
+            sortState.placed[selectedSortItem] = cat;
+
+            const isCorrect = item.category === cat;
+            if (isCorrect) { gameScore++; document.getElementById('gameScore').textContent = gameScore; }
+
+            showFeedback(isCorrect);
+
+            const placedCount = Object.keys(sortState.placed).length;
+            document.getElementById('gameProgress').textContent = `${placedCount}/${sortState.items.length}`;
+            document.getElementById('factText').textContent = getRandomFact();
+
+            selectedSortItem = null;
+            renderSort();
+
+            if (placedCount === sortState.items.length) {
+                setTimeout(() => showResults(), 1000);
+            }
+        }
+
+        // ===== NEXT QUESTION =====
+        function nextQuestion() {
+            currentQuestion++;
+            document.getElementById('nextBtn').classList.remove('visible');
+            document.getElementById('explanation').classList.remove('visible');
+
+            switch(currentGame) {
+                case 'quiz': showQuizQ(); break;
+                case 'truefalse': showTFQ(); break;
+                case 'fillin': showFillQ(); break;
+                case 'calc': showCalcQ(); break;
+            }
+        }
+
+        // ===== RESULTS =====
+        function showResults() {
+            let total;
+            switch(currentGame) {
+                case 'matching': total = matchPairs.length * 2; break;
+                case 'sort': total = sortData.items.length; break;
+                default: total = gameData.length;
+            }
+
+            const pct = Math.round((gameScore / total) * 100);
+            totalScore += gameScore;
+
+            let emoji, title, detail, qqaastars;
+            if (pct >= 90) { emoji = '🏆'; title = 'Brilliant Physicist!'; detail = 'You truly understand the forces of nature!'; stars = '⭐⭐⭐'; }
+            else if (pct >= 70) { emoji = '🌟'; title = 'Great Experiment!'; detail = 'Strong understanding — keep practicing!'; stars = '⭐⭐'; }
+            else if (pct >= 50) { emoji = '⚡'; title = 'Good Effort!'; detail = 'Review the lessons and try again!'; stars = '⭐'; }
+            else { emoji = '📚'; title = 'Keep Studying!'; detail = 'Check out the lessons to improve!'; stars = ''; }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultStars').textContent = stars || '☆';
+            document.getElementById('resultScore').textContent = `${gameScore} / ${total}`;
+            document.getElementById('resultDetail').textContent = detail;
+            document.getElementById('resultFactText').textContent = getRandomFact();
+
+            showScreen('resultScreen');
+        }
+
+        function replayGame() { startGame(currentGame); }
+
+        // ===== LESSONS =====
+        function startLesson(id) {
+            currentLesson = id;
+            lessonPage = 0;
+            showLessonPage();
+            showScreen('lessonScreen');
+        }
+
+        function showLessonPage() {
+            const lesson = lessons[currentLesson];
+            const page = lesson.pages[lessonPage];
+
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('lessonProgress').textContent = `${lessonPage + 1}/${lesson.pages.length}`;
+
+            document.getElementById('lessonContent').innerHTML = `
+                <div class="lesson-content">
+                    <div class="lesson-visual">${page.visual}</div>
+                    <h2 class="lesson-heading">${page.heading}</h2>
+                    ${page.content}
+                </div>`;
+
+            document.getElementById('lessonPrev').style.visibility = lessonPage > 0 ? 'visible' : 'hidden';
+            document.getElementById('lessonNext').textContent = lessonPage < lesson.pages.length - 1 ? 'Next →' : 'Finish ✓';
+        }
+
+        function nextLessonPage() {
+            const lesson = lessons[currentLesson];
+            if (lessonPage < lesson.pages.length - 1) { lessonPage++; showLessonPage(); window.scrollTo(0, 0); }
+            else showScreen('mainMenu');
+        }
+
+        function prevLessonPage() { 
+            if (lessonPage > 0) { lessonPage--; showLessonPage(); window.scrollTo(0, 0); }
+        }
+    </script>
+</body>
+</html>
